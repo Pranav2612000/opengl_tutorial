@@ -13,7 +13,11 @@ impl glwindow::AppRenderer for Renderer {
 }
 
 fn handle_event(_app_state: &mut State, event: WindowEvent) -> Result<AppControl, Box<dyn Error>> {
-    Ok(AppControl::Continue)
+    if let WindowEvent::CloseRequested = event {
+        Ok(AppControl::Exit)
+    } else {
+        Ok(AppControl::Continue)
+    }
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
