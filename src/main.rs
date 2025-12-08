@@ -1,4 +1,6 @@
-use glwindow::event::WindowEvent;
+use glwindow::event::{KeyEvent, WindowEvent};
+use glwindow::keyboard::Key;
+use glwindow::keyboard::NamedKey::Escape;
 use glwindow::AppControl;
 use std::error::Error;
 pub struct State {}
@@ -13,7 +15,22 @@ impl glwindow::AppRenderer for Renderer {
 }
 
 fn handle_event(_app_state: &mut State, event: WindowEvent) -> Result<AppControl, Box<dyn Error>> {
-    if let WindowEvent::CloseRequested = event {
+    let exit = {
+        match event {
+            WindowEvent::CloseRequested => true,
+            WindowEvent::KeyboardInput {
+                event:
+                    KeyEvent {
+                        logical_key: Key::Named(Escape),
+                        ..
+                    },
+                ..
+            } => true,
+            _ => false,
+        }
+    };
+
+    if exit {
         Ok(AppControl::Exit)
     } else {
         Ok(AppControl::Continue)
