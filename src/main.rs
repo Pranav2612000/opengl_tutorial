@@ -5,14 +5,18 @@ use glwindow::AppControl;
 use std::error::Error;
 use std::ffi::{CString, CStr};
 
-static VERTEX_DATA: [f32; 9] = [-0.5, -0.5, 0.0, 0.0, 0.5, 0.0, 0.5, -0.5, 0.0];
+static VERTEX_DATA: [f32; 18] = [-0.5, -0.5, 0.0, 0.0, 0.0, 1.0, 0.0, 0.5, 0.0, 0.0, 1.0, 0.0, 0.5, -0.5, 0.0, 1.0, 0.0, 0.0];
 
 const VERTEX_SHADER_SOURCE: &CStr = c"
 #version 410 core
 in vec3 position;
+in vec3 color;
+
+out vec3 v_color;
 
 void main() {
     gl_Position = vec4(position, 1.0f);
+    v_color = color;
 }
 ";
 
@@ -20,8 +24,10 @@ const FRAGMENT_SHADER_CORE: &CStr = c"
 #version 410 core
 
 out vec4 color;
+in vec3 v_color;
+
 void main() {
-    color = vec4(0.0, 0.7, 0.6, 1.0);
+    color = vec4(v_color, 1.0);
 }
 ";
 
@@ -81,10 +87,21 @@ impl glwindow::AppRenderer for Renderer {
                 3,
                 gl::FLOAT,
                 0,
-                3 * std::mem::size_of::<f32>() as gl::types::GLsizei,
+                6 * std::mem::size_of::<f32>() as gl::types::GLsizei,
                 std::ptr::null(),
             );
             gl.EnableVertexAttribArray(pos_attrib as gl::types::GLuint);
+
+            let color_attrib = gl.GetAttribLocation(program, b"color\0".as_ptr() as *const _);
+            gl.VertexAttribPointer(
+                color_attrib as gl::types::GLuint,
+                3,
+                gl::FLOAT,
+                0,
+                6 * std::mem::size_of::<f32>() as gl::types::GLsizei,
+                (3 * std::mem::size_of::<f32>()) as *const () as *const _,
+            );
+            gl.EnableVertexAttribArray(color_attrib as gl::types::GLuint);
 
             Renderer { gl, program, vao, vbo }
         }
